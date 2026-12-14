@@ -93,7 +93,23 @@ function dictionaryOf(which: Locale): Strings {
   return rest ? mergeDictionaries(HOME[which], rest) : (HOME[which] as Strings)
 }
 
-let locale: Locale = pickLocale(readSaved(), browserLanguages())
+/**
+ * `?lang=en` or `?lang=zh-TW` in the address: forces that language and is saved as the choice, so a
+ * link (the owner's portfolio) can open LongTalk in a given language
+ */
+function urlLocale(): Locale | null {
+  try {
+    const wanted = new URLSearchParams(globalThis.location?.search ?? '').get('lang')
+    return isLocale(wanted) ? wanted : null
+  } catch {
+    return null
+  }
+}
+
+const forcedLocale = urlLocale()
+if (forcedLocale) save(forcedLocale)
+
+let locale: Locale = forcedLocale ?? pickLocale(readSaved(), browserLanguages())
 /** The language asked for last: its chunk may still be on its way */
 let wanted: Locale = locale
 
