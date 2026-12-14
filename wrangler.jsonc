@@ -6,6 +6,12 @@
   "main": "./worker/index.ts",
   "compatibility_date": "2026-09-01",
   "observability": { "enabled": true },
+  // Production also answers on its custom domain (genelee.dev zone, same account); the workers.dev
+  // URL stays. Passkeys are per host name (rpId = the request's host), so an account's passkeys
+  // work only on the host they were made on (DEPLOY.md §15). Routes are inherited by
+  // environments, so env.preview clears them
+  "workers_dev": true,
+  "routes": [{ "pattern": "longtalk.genelee.dev", "custom_domain": true }],
   "assets": {
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
@@ -73,6 +79,9 @@
   "env": {
     "preview": {
       "name": "longtalk-preview",
+      // Never the production custom domain: previews stay on workers.dev
+      "workers_dev": true,
+      "routes": [],
       "durable_objects": {
         "bindings": [
           { "name": "ROOM", "class_name": "RoomDO" },

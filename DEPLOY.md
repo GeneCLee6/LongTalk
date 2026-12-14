@@ -700,7 +700,7 @@ curl "https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/analytics_engin
 | `_headers` | 手寫 | 快取標頭（下方） |
 
 - **重新產生**：改了 `docs/design/logo/*.svg`、`src/brand.ts` 或 `tokens.ts` 的顏色後跑 `npm run brand`（用 Playwright 已安裝的 Chromium 把 SVG 畫成 PNG；沒有的話先 `npx playwright install chromium`），把 `public/` 的變動一起提交。OG 圖的字用品牌字體 `Inter`，沒有就用系統的無襯線字，所以不同電腦產生的 OG 圖可能有一點差異；其他圖示只有圖形，結果一樣。`tests/shared/brand.test.ts` 會檢查 `public/` 與 `index.html` 跟 `src/brand.ts` 一致（manifest、每張圖的尺寸、meta 標籤、名稱沒有中文字）。
-- **`index.html` 的標籤**：`favicon.ico`＋`favicon.svg`、`apple-touch-icon`、`manifest`、兩個 `theme-color`（淺色／深色跟系統，取 `tokens.ts` 的 `bg`）、`description`、`og:*`、`twitter:card`（`summary_large_image`）。**`og:image` 必須是絕對網址**，寫死正式站 `https://longtalk.genelee-pro.workers.dev/og-image.png`（PR 預覽也指向正式站的圖）；換網域時改 `src/brand.ts` 的 `SITE_URL` 與 `index.html`，測試會比對兩者。
+- **`index.html` 的標籤**：`favicon.ico`＋`favicon.svg`、`apple-touch-icon`、`manifest`、兩個 `theme-color`（淺色／深色跟系統，取 `tokens.ts` 的 `bg`）、`description`、`og:*`、`twitter:card`（`summary_large_image`）。**`og:image` 必須是絕對網址**，寫死正式站 `https://longtalk.genelee.dev/og-image.png`（PR 預覽也指向正式站的圖）；換網域時改 `src/brand.ts` 的 `SITE_URL` 與 `index.html`，測試會比對兩者。
 - **快取**（`public/_headers`，Workers Static Assets 會讀它、不會把它當檔案送出）：圖示與 OG 圖 1 天、manifest 1 小時（並明確給 `Content-Type: application/manifest+json`）；其他檔案維持預設（每次用 ETag 驗證）。**不給 `/assets/*` 長快取**：雖然 Vite 的檔名帶雜湊，但部署後舊分頁要的舊 chunk 已經不在，會落到 single-page-application 的 `index.html`，那個回應不能用 chunk 的名字快取一年。
 - **service worker**（G4 起）：離線殼、安裝提示、新版本提示見 §10。`/sw.js` 由 build 產生（不在 `public/`），`_headers` 給它 `Cache-Control: no-cache`。
 - **部署後檢查**：`scripts/smoke.sh` 在每次預覽與正式部署後確認這些檔案回 200 且型別正確（`image/svg+xml`、`image/png`、`application/manifest+json`），manifest 寫的是 LongTalk，首頁連到 manifest。
@@ -964,3 +964,15 @@ X-Frame-Options: DENY
 - **Realtime 與 TURN 的 API 卡住時沒有逾時**（已修，見上）。
 - **斷線時打的聊天訊息不會自己送出**：輸入框保留文字並寫「連線中斷，訊息還沒送出；連上後再按一次送出」，重新連上後要再按一次。這是原本的設計（不重複送），演練照這個行為寫。
 - **一個網路 10 分鐘只能開 10 間房**，CI 的 e2e 也受限：演練因此是自己一個 job。
+
+## 15. 自訂網域 `longtalk.genelee.dev`（2026-12-14）
+
+- `wrangler.jsonc` 頂層 `routes: [{ "pattern": "longtalk.genelee.dev", "custom_domain": true }]`，部署時 wrangler 建立 DNS 與憑證；`workers_dev: true` 保留，**舊網址 `https://longtalk.genelee-pro.workers.dev` 照常可用**。`routes` 會被 env 繼承，`env.preview` 明寫 `routes: []`，PR 預覽不會搶正式站的網域。
+- CI 的 `CLOUDFLARE_API_TOKEN` 要能管 `genelee.dev` 這個 zone（Zone → Workers Routes：Edit），不然部署會在掛網域那一步失敗。
+- 房間連結、會議連結、日曆檔、Origin 檢查都用請求自己的 origin，兩個網址都能用。`SITE_URL`（`src/brand.ts`）與 `index.html` 的 `og:image` 改指新網域。
+- **通行密鑰（passkey）綁網址**：`rpId` 是請求的 host，所以在 `longtalk.genelee-pro.workers.dev` 建的帳號與通行密鑰**只能在舊網址登入**；在新網址看到的是未登入，建的是另一個帳號。兩個網址也是兩個 `__Host-` session cookie。WebAuthn 的 `rpId` 不能跨兩個註冊網域（`workers.dev` 與 `genelee.dev`），這個 PR 沒有動它。之後的選項（擁有者決定）：
+  1. **維持現狀**：老帳號用舊網址，新帳號用新網址。最簡單，但同一人會有兩個帳號。
+  2. **Related Origin Requests**：`rpId` 固定為舊網址的 host，在舊網址提供 `/.well-known/webauthn`（`{"origins":["https://longtalk.genelee.dev"]}`），新網址就能用舊的通行密鑰。Chrome／Edge 128+、Safari 18+ 支援，Firefox 目前不支援（Firefox 使用者在新網址仍登不進去），而且新建的通行密鑰永遠綁在 workers.dev。
+  3. **換網域流程**：在舊網址登入後按「搬到新網址」，發一次性、短效的交接 token 到新網址建立 session，再在新網址加一把通行密鑰（同帳號、兩組密鑰）。對所有瀏覽器有效，要寫一個小功能。
+- 桌面代理程式（`agent/`）的 `PRODUCTION_ORIGIN` 仍是 workers.dev（它本來就只跟一個網域說話）：它能照常連線；但加入表單只認 workers.dev 的連結，貼 `https://longtalk.genelee.dev/r/…` 會說「這不是 LongTalk 的連結」，貼房號可以。要換就改 `origin.rs`、`link.ts` 與安全文件 §5.8，並發新版代理程式。
+- Turnstile（目前正式站沒開）：開的時候 widget 的 Hostname 要同時加 `longtalk.genelee.dev` 與 `longtalk.genelee-pro.workers.dev`。

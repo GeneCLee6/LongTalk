@@ -12,7 +12,7 @@ import { zhTW as strings } from './i18n/zh-TW.ts'
 import { palette } from './styles/tokens.ts'
 
 /** The production site: Open Graph needs an absolute image URL (previews point here too) */
-export const SITE_URL = 'https://longtalk.genelee-pro.workers.dev'
+export const SITE_URL = 'https://longtalk.genelee.dev'
 
 /** The logo's English line (DESIGN.md §7), on the Open Graph image */
 export const BRAND_TAGLINE = 'The meeting room that never cuts out'
