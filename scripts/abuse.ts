@@ -26,7 +26,7 @@ if (!base) {
   console.error('Set BASE_URL to a preview deployment')
   process.exit(1)
 }
-if (/longtalk\.genelee-pro\.workers\.dev/.test(base)) {
+if (/longtalk\.genelee-pro\.workers\.dev|longtalk\.genelee\.dev/.test(base)) {
   console.error('Refusing to hammer production: use a preview')
   process.exit(1)
 }
