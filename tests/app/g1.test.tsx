@@ -139,18 +139,20 @@ describe('choosing the language (e4-t15)', () => {
     expect(pickLocale('zh-TW', ['en-AU'])).toBe('zh-TW')
   })
 
-  it('starts in Chinese when any browser language is Chinese, or none is given', () => {
+  it('starts in Chinese when the browser’s top language is Chinese of any kind', () => {
     expect(pickLocale(null, ['zh-TW'])).toBe('zh-TW')
-    expect(pickLocale(null, ['en-AU', 'zh-Hant-TW'])).toBe('zh-TW')
+    expect(pickLocale(null, ['zh-Hant-HK', 'en'])).toBe('zh-TW')
     expect(pickLocale(null, ['zh-CN'])).toBe('zh-TW')
     expect(pickLocale(null, ['zh'])).toBe('zh-TW')
-    expect(pickLocale(null, [])).toBe('zh-TW')
-    expect(pickLocale('fr', [''])).toBe('zh-TW')
+    expect(pickLocale(null, ['', 'zh-TW'])).toBe('zh-TW')
   })
 
-  it('starts in English only when the browser clearly does not read Chinese', () => {
+  it('starts in English for any other top language, or when the browser says nothing', () => {
     expect(pickLocale(null, ['en-AU', 'en'])).toBe('en')
+    expect(pickLocale(null, ['en-AU', 'zh-Hant-TW'])).toBe('en')
     expect(pickLocale(null, ['ja-JP'])).toBe('en')
+    expect(pickLocale(null, [])).toBe('en')
+    expect(pickLocale('fr', [''])).toBe('en')
     // "zhuang" is not Chinese
     expect(pickLocale(null, ['za'])).toBe('en')
   })

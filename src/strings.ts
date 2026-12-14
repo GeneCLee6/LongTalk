@@ -51,16 +51,15 @@ const LOCALE_KEY = 'longtalk.locale'
 export const isLocale = (value: unknown): value is Locale => value === 'zh-TW' || value === 'en'
 
 /**
- * The language to start in: the one chosen before (remembered in localStorage); otherwise
- * Chinese when any of the browser's languages is Chinese (zh, zh-TW, zh-Hant-HK, zh-CN…) or when
- * the browser says nothing, and English when its languages are all something else. LongTalk is
- * Chinese first (CLAUDE.md): only a browser that clearly does not read Chinese starts in English.
+ * The language to start in: the one chosen before (remembered in localStorage); otherwise the
+ * browser's top preference decides - Chinese of any kind (zh, zh-TW, zh-Hant-HK, zh-CN…) starts in
+ * Traditional Chinese, anything else in English, and so does a browser that says nothing (owner,
+ * 2026-12-14: English is the fallback for every language that is not Chinese).
  */
 export function pickLocale(saved: string | null, languages: readonly string[]): Locale {
   if (isLocale(saved)) return saved
-  const named = languages.filter((language) => language.trim() !== '')
-  if (named.length === 0) return 'zh-TW'
-  return named.some((language) => /^zh(-|_|$)/i.test(language)) ? 'zh-TW' : 'en'
+  const top = languages.find((language) => language.trim() !== '')
+  return top !== undefined && /^zh(-|_|$)/i.test(top.trim()) ? 'zh-TW' : 'en'
 }
 
 function browserLanguages(): readonly string[] {
