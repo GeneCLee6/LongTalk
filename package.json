@@ -2,6 +2,7 @@
   "name": "longtalk",
   "private": true,
   "version": "0.1.0",
+  "description": "Browser video meeting room with no time limit: WebRTC through the Cloudflare Realtime SFU, Workers and Durable Objects",
   "type": "module",
   "engines": {
     "node": ">=22"
