@@ -903,18 +903,16 @@ export const enRoom: RoomStrings = {
     title: 'My account',
     back: 'Home',
     loading: 'Loading…',
-    intro:
-      'An account is optional: you can meet without one. Signed in, you can have your own room links, and you are always the host of your own rooms.',
+    intro: 'Optional. Sign in to keep your own room links and always host them.',
     noPasskeys:
       'This browser can’t use passkeys, so it can’t create an account or sign in. Everything else works without an account.',
     signInTitle: 'Sign in',
     signIn: 'Sign in with a passkey',
     signingIn: 'Waiting for the passkey…',
-    signUpTitle: 'Create an account',
-    signUpBody:
-      'No e-mail and no password: this device (Face ID, a fingerprint, Windows Hello or a password manager) keeps a passkey that you sign in with.',
+    signUpTitle: 'New here?',
+    signUpBody: 'No e-mail or password: Face ID, a fingerprint or Windows Hello signs you in.',
     nameLabel: 'Display name',
-    signUp: 'Create an account with a passkey',
+    signUp: 'Create an account',
     signingUp: 'Creating…',
     signedInAs: (name: string) => `Signed in as ${name}`,
     signOut: 'Sign out',

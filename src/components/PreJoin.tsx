@@ -295,31 +295,32 @@ export function PreJoin(props: PreJoinProps) {
         </Button>
         <Muted>{strings.prejoin.joinState(mic, cam)}</Muted>
         {props.audioOnly && <Muted role="status">{strings.settings.audioOnlyJoin}</Muted>}
-        <Preferences>
+        {/* Below a rule, one quiet row: settings, language, appearance; the policy under it */}
+        <Extras>
+          {props.onSettings && (
+            <SettingsButton variant="secondary" onClick={props.onSettings}>
+              <SettingsIcon />
+              {strings.settings.open}
+            </SettingsButton>
+          )}
           <LanguageSelect />
           <ThemeSelect />
-        </Preferences>
+        </Extras>
         {/* A new tab: leaving would stop the preview and lose what was typed here */}
         <Policy>
           <a href="/privacy" target="_blank" rel="noopener" aria-label={strings.privacy.linkNewTab}>
             {strings.privacy.link}
           </a>
         </Policy>
-        {props.onSettings && (
-          <SettingsRow>
-            <Button variant="secondary" onClick={props.onSettings}>
-              <SettingsIcon />
-              {strings.settings.open}
-            </Button>
-          </SettingsRow>
-        )}
       </Form>
     </Layout>
   )
 }
 
-const SettingsRow = styled.div`
-  display: flex;
+const SettingsButton = styled(Button)`
+  min-height: 36px;
+  padding-block: ${space(1)};
+  font-size: ${fontSize.small};
 
   svg {
     width: 18px;
@@ -335,10 +336,23 @@ const Policy = styled.div`
   }
 `
 
-const Preferences = styled.div`
+const Extras = styled.div`
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: ${space(2)} ${space(4)};
+  padding-top: ${space(4)};
+  border-top: 1px solid ${color.line};
+
+  /* Icon and select say enough here; the labels stay for screen readers */
+  label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 `
 
 const Layout = styled.div`

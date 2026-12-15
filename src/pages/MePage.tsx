@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import styled from 'styled-components'
 import {
   MAX_PERSISTENT_ROOMS,
   type MeResponse,
@@ -34,6 +35,7 @@ import { TextField } from '../components/Field.tsx'
 import { Logo } from '../components/Logo.tsx'
 import { canCopy, canUsePasskeys } from '../media/capabilities.ts'
 import { formatDateTime, getLocale, strings } from '../strings.ts'
+import { color, fontSize, space } from '../styles/tokens.ts'
 import { turnstileToken } from '../turnstile.ts'
 import {
   Actions,
@@ -127,24 +129,26 @@ export default function MePage() {
     [load],
   )
 
+  // Signed out, the page is a sign-in card: narrow, and titled for what it offers
+  const signedOut = phase.at === 'signedOut'
   return (
     <Page>
-      <Top>
+      <Top $narrow={signedOut}>
         <Logo size={28} />
         <Link to="/">{strings.account.back}</Link>
       </Top>
-      <Content>
-        <h1>{strings.account.title}</h1>
+      <Content $narrow={signedOut}>
+        <Heading>
+          <h1>{signedOut ? strings.account.signInTitle : strings.account.title}</h1>
+          {signedOut && <Muted>{strings.account.intro}</Muted>}
+        </Heading>
         <NoticeArea notice={notice} />
         {phase.at === 'loading' && <p role="status">{strings.account.loading}</p>}
         {phase.at === 'signedOut' &&
           (supported ? (
             <SignedOut run={run} />
           ) : (
-            <>
-              <Muted>{strings.account.intro}</Muted>
-              <p role="alert">{strings.account.noPasskeys}</p>
-            </>
+            <p role="alert">{strings.account.noPasskeys}</p>
           ))}
         {phase.at === 'signedIn' && (
           <SignedIn me={phase.me} run={run} onSignedOut={() => setPhase({ at: 'signedOut' })} />
@@ -207,27 +211,25 @@ function SignedOut({ run }: { run: Run }) {
 
   return (
     <>
-      <Muted>{strings.account.intro}</Muted>
-      <Card aria-labelledby="sign-in">
-        <h2 id="sign-in">{strings.account.signInTitle}</h2>
+      <Card>
         <Button onClick={onSignIn} disabled={busy !== null}>
           {busy === 'in' ? strings.account.signingIn : strings.account.signIn}
         </Button>
-      </Card>
-      <Card as="form" aria-labelledby="sign-up" onSubmit={onSignUp} noValidate>
-        <h2 id="sign-up">{strings.account.signUpTitle}</h2>
-        <Muted>{strings.account.signUpBody}</Muted>
-        <TextField
-          label={strings.account.nameLabel}
-          value={name}
-          maxLength={MAX_NAME_CHARS * 2}
-          autoComplete="nickname"
-          onChange={(event) => setName(event.target.value)}
-        />
-        <Challenge ref={challenge} />
-        <Button type="submit" variant="secondary" disabled={busy !== null || !valid}>
-          {busy === 'up' ? strings.account.signingUp : strings.account.signUp}
-        </Button>
+        <SignUp aria-labelledby="sign-up" onSubmit={onSignUp} noValidate>
+          <h2 id="sign-up">{strings.account.signUpTitle}</h2>
+          <TextField
+            label={strings.account.nameLabel}
+            value={name}
+            maxLength={MAX_NAME_CHARS * 2}
+            autoComplete="nickname"
+            onChange={(event) => setName(event.target.value)}
+          />
+          <Challenge ref={challenge} />
+          <Button type="submit" variant="secondary" disabled={busy !== null || !valid}>
+            {busy === 'up' ? strings.account.signingUp : strings.account.signUp}
+          </Button>
+          <Fine>{strings.account.signUpBody}</Fine>
+        </SignUp>
       </Card>
     </>
   )
@@ -325,6 +327,31 @@ function NameCard({ name, run }: { name: string; run: Run }) {
     </Card>
   )
 }
+
+/** The page's title and, signed out, the one line under it */
+const Heading = styled.div`
+  display: grid;
+  gap: ${space(1)};
+`
+
+/** Creating an account, under the sign-in button and a rule */
+const SignUp = styled.form`
+  display: grid;
+  gap: ${space(3)};
+  padding-top: ${space(4)};
+  border-top: 1px solid ${color.line};
+
+  h2 {
+    font-size: ${fontSize.base};
+  }
+`
+
+/** The one-line note under the create button */
+const Fine = styled.p`
+  margin: 0;
+  font-size: ${fontSize.small};
+  color: ${color.muted};
+`
 
 const roomLink = (slug: string) => `${location.origin}/r/${slug}`
 

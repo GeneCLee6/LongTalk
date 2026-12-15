@@ -30,7 +30,7 @@ export const enHome: HomeStrings = {
       },
       {
         title: 'Screen sharing and drawing',
-        body: 'Share your whole screen, a window or a tab; soon you’ll be able to draw on it too.',
+        body: 'Share your whole screen, a window or a tab, and draw on it together.',
       },
     ],
   },

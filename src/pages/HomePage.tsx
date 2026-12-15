@@ -106,10 +106,10 @@ export function HomePage() {
         <Preferences>
           <ThemeSelect />
           <LanguageSelect />
-          <AccountLink to="/me">
-            {signedIn ? strings.account.homeLinkSignedIn : strings.account.homeLink}
-          </AccountLink>
         </Preferences>
+        <AccountLink to="/me">
+          {signedIn ? strings.account.homeLinkSignedIn : strings.account.homeLink}
+        </AccountLink>
       </Top>
       <Hero>
         <h1>{strings.tagline}</h1>
@@ -187,10 +187,13 @@ const Page = styled.main`
   color: ${color.fg};
 `
 
+// Logo, then the two switches and the account link on the right; on a phone the switches drop to
+// a second row of their own (icons and selects, the labels kept for screen readers)
 const Top = styled.header`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  gap: ${space(3)} ${space(4)};
   padding: ${space(4)} ${space(7)};
 
   @media (max-width: ${breakpoint.phone}) {
@@ -203,6 +206,23 @@ const Preferences = styled.div`
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: ${space(2)} ${space(4)};
+  margin-left: auto;
+
+  @media (max-width: ${breakpoint.phone}) {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+
+    label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
 `
 
 const Hero = styled.section`
@@ -228,7 +248,7 @@ const Hero = styled.section`
 `
 
 const Intro = styled.p`
-  max-width: 34em;
+  max-width: 40em;
   margin: 0;
   color: ${color.muted};
 `
@@ -258,6 +278,10 @@ const AccountLink = styled(Link)`
   align-self: center;
   color: ${color.primary};
   font-weight: 600;
+
+  @media (max-width: ${breakpoint.phone}) {
+    margin-left: auto;
+  }
 `
 
 /** Turnstile's widget, when it asks for a click; takes no room while empty */
