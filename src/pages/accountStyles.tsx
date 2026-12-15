@@ -17,19 +17,20 @@ export const Page = styled.main`
   }
 `
 
-export const Top = styled.header`
+/** `$narrow`: the signed-out /me, a sign-in card rather than a settings page */
+export const Top = styled.header<{ $narrow?: boolean }>`
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: ${space(4)};
-  max-width: 760px;
+  max-width: ${({ $narrow }) => ($narrow ? '440px' : '760px')};
   margin: 0 auto;
 `
 
-export const Content = styled.div`
+export const Content = styled.div<{ $narrow?: boolean }>`
   display: grid;
   gap: ${space(4)};
-  max-width: 760px;
+  max-width: ${({ $narrow }) => ($narrow ? '440px' : '760px')};
   margin: 0 auto;
   padding: 0 ${space(4)} ${space(7)};
 

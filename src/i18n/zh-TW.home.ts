@@ -23,7 +23,7 @@ export const zhTWHome = {
     perks: [
       { title: '沒有時間限制', body: '聊到天亮也不會被切斷。房間在最後一個人離開後才關。' },
       { title: '免安裝、免註冊', body: '瀏覽器打開就能用。手機也行。' },
-      { title: '螢幕分享與畫筆', body: '分享整個螢幕、視窗或分頁；之後還能在上面直接畫。' },
+      { title: '螢幕分享與畫筆', body: '分享整個螢幕、視窗或分頁，大家還能直接在上面畫。' },
     ],
   },
   // The language menus (G1, e4-t15): each language is named in itself
